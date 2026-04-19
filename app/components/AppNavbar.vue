@@ -1,3 +1,23 @@
+<script setup lang="ts">
+const { user, isLoggedIn, logout } = useAuth()
+const { openLoginModal, setLoginModalArticleTitle } = useLoginModal()
+const route = useRoute()
+
+watch(
+  () => route.fullPath,
+  () => {
+    if (!route.path.startsWith('/news/')) {
+      setLoginModalArticleTitle(null)
+    }
+  },
+  { immediate: true },
+)
+
+function handleLogout() {
+  logout()
+}
+</script>
+
 <template>
   <header class="navbar">
     <div class="navbar__inner">
@@ -12,9 +32,23 @@
         </NuxtLink>
       </nav>
 
-      <button class="navbar__login-btn">
-        Login
-      </button>
+      <div class="navbar__actions">
+        <template v-if="isLoggedIn && user">
+          <span class="navbar__user">{{ user.name }}</span>
+          <button class="navbar__secondary-btn" type="button" @click="handleLogout">
+            Logout
+          </button>
+        </template>
+
+        <button
+          v-else
+          class="navbar__login-btn"
+          type="button"
+          @click="openLoginModal"
+        >
+          Login
+        </button>
+      </div>
     </div>
   </header>
 </template>
@@ -95,8 +129,21 @@
   }
 }
 
-.navbar__login-btn {
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-left: auto;
+  flex-shrink: 0;
+}
+
+.navbar__user {
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.navbar__login-btn {
   padding: 4px 16px;
   background-color: #e94560;
   color: #ffffff;
@@ -113,6 +160,21 @@
 
   &:active {
     transform: translateY(0);
+  }
+}
+
+.navbar__secondary-btn {
+  padding: 4px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
   }
 }
 </style>

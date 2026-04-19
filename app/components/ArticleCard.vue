@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Article } from '~/types/news'
+import type { Article } from "~/types/news";
+import { formatArticleDate, getArticleTitle } from "~/utils/article";
 
 defineProps<{
-  article: Article
-}>()
+  article: Article;
+}>();
 </script>
 
 <template>
@@ -12,7 +13,7 @@ defineProps<{
       <img
         v-if="article.image_url"
         :src="article.image_url"
-        :alt="article.title ?? ''"
+        :alt="getArticleTitle(article)"
         class="article-card__image"
         loading="lazy"
       />
@@ -25,9 +26,11 @@ defineProps<{
       <div class="article-card__meta">
         <span class="article-card__source">{{ article.source_name }}</span>
         <span class="article-card__dot">·</span>
-        <time class="article-card__date">{{ article.pubDate.slice(0, 10) }}</time>
+        <time class="article-card__date">{{
+          formatArticleDate(article.pubDate)
+        }}</time>
       </div>
-      <h2 class="article-card__title">{{ article.title }}</h2>
+      <h2 class="article-card__title">{{ getArticleTitle(article) }}</h2>
       <div class="article-card__categories">
         <span
           v-for="cat in article.category.slice(0, 2)"
@@ -50,7 +53,10 @@ defineProps<{
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   border: 1px solid #e5e7eb;
-  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
   height: 100%;
 
   &:hover {
