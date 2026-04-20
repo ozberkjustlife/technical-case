@@ -1,44 +1,68 @@
 <script setup lang="ts">
-const pageStack = ref<(string | null)[]>([null])
-const currentPageIndex = ref(0)
+import { getArticleDescription } from "~/utils/article";
 
-const currentToken = computed(() => pageStack.value[currentPageIndex.value])
+const pageStack = ref<(string | null)[]>([null]);
+const currentPageIndex = ref(0);
 
-const { data, status } = await useFetchArticles(currentToken)
+const currentToken = computed(() => pageStack.value[currentPageIndex.value]);
+
+const { data, status } = await useFetchArticles(currentToken);
+const {
+  public: { siteUrl },
+} = useRuntimeConfig();
 
 const articles = computed(() => {
-  if (data.value?.status !== 'success') return []
-  return data.value.results
-})
+  if (data.value?.status !== "success") return [];
+  return data.value.results;
+});
 
-const canGoNext = computed(() => !!data.value?.nextPage)
-const canGoPrev = computed(() => currentPageIndex.value > 0)
+const canGoNext = computed(() => !!data.value?.nextPage);
+const canGoPrev = computed(() => currentPageIndex.value > 0);
 
 function goNext() {
-  const nextToken = data.value?.nextPage
-  if (!nextToken) return
-  if (currentPageIndex.value === pageStack.value.length - 1) {
-    pageStack.value = [...pageStack.value, nextToken]
+  const nextToken = data.value?.nextPage;
+
+  if (!nextToken) {
+    return;
   }
-  currentPageIndex.value++
+
+  if (currentPageIndex.value === pageStack.value.length - 1) {
+    pageStack.value = [...pageStack.value, nextToken];
+  }
+
+  currentPageIndex.value++;
 }
 
 function goPrev() {
-  if (currentPageIndex.value === 0) return
-  currentPageIndex.value--
+  if (currentPageIndex.value === 0) return;
+  currentPageIndex.value--;
 }
 
 useSeoMeta({
-  title: 'NewsHub — Latest News',
-  description: 'Stay up to date with the latest news from around the world.',
-})
+  title: "NewsHub — Latest News",
+  description: "Stay up to date with the latest news from around the world.",
+  ogTitle: "NewsHub — Latest News",
+  ogDescription: "Stay up to date with the latest news from around the world.",
+  twitterCard: "summary_large_image",
+});
+
+useHead({
+  link: [
+    {
+      rel: "canonical",
+      href: siteUrl,
+    },
+  ],
+});
 </script>
 
 <template>
   <div class="news-list">
     <div class="news-list__header">
       <h1 class="news-list__title">Latest News</h1>
-      <p class="news-list__subtitle">Stories from around the world, updated in real time</p>
+      <p class="news-list__subtitle">
+        Stories from around the world, updated in real time
+      </p>
     </div>
 
     <div v-if="status === 'pending'" class="news-list__loader">
@@ -52,12 +76,16 @@ useSeoMeta({
     </div>
 
     <div v-else>
-      <div class="news-list__grid">
+      <div v-if="articles.length" class="news-list__grid">
         <ArticleCard
           v-for="article in articles"
           :key="article.article_id"
           :article="article"
         />
+      </div>
+
+      <div v-else class="news-list__empty">
+        <p>{{ getArticleDescription() }}</p>
       </div>
 
       <ThePagination
@@ -115,7 +143,7 @@ useSeoMeta({
 .skeleton-card {
   height: 340px;
   border-radius: 12px;
-  background: linear-gradient(90deg, #e5e7eb 25%, lighten(#e5e7eb, 3%) 50%, #e5e7eb 75%);
+  background: linear-gradient(90deg, #e5e7eb 25%, #eceef2 50%, #e5e7eb 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
@@ -124,6 +152,7 @@ useSeoMeta({
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -133,5 +162,13 @@ useSeoMeta({
   text-align: center;
   padding: 64px;
   color: #6b7280;
+}
+
+.news-list__empty {
+  padding: 48px 24px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  text-align: center;
+  color: #64748b;
 }
 </style>

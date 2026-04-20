@@ -1,13 +1,13 @@
 <script setup lang="ts">
 defineProps<{
-  canGoPrev: boolean
-  canGoNext: boolean
-}>()
+  canGoPrev: boolean;
+  canGoNext: boolean;
+}>();
 
 defineEmits<{
-  prev: []
-  next: []
-}>()
+  prev: [];
+  next: [];
+}>();
 </script>
 
 <template>
@@ -18,7 +18,7 @@ defineEmits<{
       :disabled="!canGoPrev"
       @click="$emit('prev')"
     >
-      <span class="pagination__arrow">←</span>
+      <span class="pagination__arrow" aria-hidden="true">←</span>
       Prev
     </button>
 
@@ -29,7 +29,7 @@ defineEmits<{
       @click="$emit('next')"
     >
       Next
-      <span class="pagination__arrow">→</span>
+      <span class="pagination__arrow" aria-hidden="true">→</span>
     </button>
   </div>
 </template>
@@ -54,8 +54,11 @@ defineEmits<{
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 500;
-  transition: background-color 0.2s ease, border-color 0.2s ease,
-    color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover:not(:disabled) {
     background-color: #1a1a2e;

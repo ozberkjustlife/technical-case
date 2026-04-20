@@ -1,22 +1,60 @@
 <script setup lang="ts">
-const route = useRoute()
-const id = route.params.id as string
+import {
+  formatArticleDate,
+  getArticleDescription,
+  getArticleTitle,
+} from "~/utils/article";
 
-const { data, status } = await useFetchArticleById(id)
+const route = useRoute();
+const id = route.params.id as string;
 
-const article = computed(() => data.value?.results[0]!)
+const { data, status } = await useFetchArticleById(id);
+const { setLoginModalArticleTitle } = useLoginModal();
+const {
+  public: { siteUrl },
+} = useRuntimeConfig();
+
+const article = computed(() => data.value?.results[0] ?? null);
+const articleTitle = computed(() => getArticleTitle(article.value));
+const articleDescription = computed(() => getArticleDescription(article.value));
 
 useSeoMeta({
-  title: () => article.value?.title ?? 'Article',
-  description: () => article.value?.description ?? '',
+  title: () => articleTitle.value,
+  description: () => articleDescription.value,
+  ogTitle: () => articleTitle.value,
+  ogDescription: () => articleDescription.value,
   ogImage: () => article.value?.image_url ?? undefined,
-})
+  twitterCard: "summary_large_image",
+});
+
+useHead({
+  link: [
+    {
+      rel: "canonical",
+      href: `${siteUrl}${route.path}`,
+    },
+  ],
+});
+
+watch(
+  articleTitle,
+  (title) => {
+    if (route.path.startsWith("/news/")) {
+      setLoginModalArticleTitle(title);
+    }
+  },
+  { immediate: true },
+);
+
+onUnmounted(() => {
+  setLoginModalArticleTitle(null);
+});
 </script>
 
 <template>
   <div class="article-detail">
     <NuxtLink to="/" class="article-detail__back">
-      <span>←</span>
+      <span aria-hidden="true">←</span>
       Back to News
     </NuxtLink>
 
@@ -29,20 +67,24 @@ useSeoMeta({
 
     <div v-else-if="status === 'error'" class="article-detail__error">
       <p>Failed to load the article. Please try again later.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
 
     <article v-else-if="article" class="article-detail__content">
       <div class="article-detail__meta">
         <span class="article-detail__source">{{ article.source_name }}</span>
         <span class="article-detail__dot">·</span>
-        <time class="article-detail__date">{{ article.pubDate.slice(0, 10) }}</time>
+        <time class="article-detail__date">{{
+          formatArticleDate(article.pubDate)
+        }}</time>
         <span v-if="article.language" class="article-detail__lang">
           {{ article.language.toUpperCase() }}
         </span>
       </div>
 
-      <h1 class="article-detail__title">{{ article.title }}</h1>
+      <h1 class="article-detail__title">{{ articleTitle }}</h1>
 
       <div class="article-detail__categories">
         <span
@@ -57,13 +99,13 @@ useSeoMeta({
       <div v-if="article.image_url" class="article-detail__image-wrap">
         <img
           :src="article.image_url"
-          :alt="article.title!"
+          :alt="articleTitle"
           class="article-detail__image"
         />
       </div>
 
       <p v-if="article.description" class="article-detail__description">
-        {{ article.description }}
+        {{ articleDescription }}
       </p>
 
       <a
@@ -74,13 +116,16 @@ useSeoMeta({
         class="article-detail__read-more"
       >
         Read full article
-        <span>→</span>
+
+        <span aria-hidden="true">→</span>
       </a>
     </article>
 
     <div v-else class="article-detail__error">
       <p>Article not found.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
   </div>
 </template>
@@ -203,7 +248,9 @@ useSeoMeta({
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   align-self: flex-start;
 
   &:hover {
@@ -220,7 +267,7 @@ useSeoMeta({
 
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #e5e7eb 25%, lighten(#e5e7eb, 3%) 50%, #e5e7eb 75%);
+  background: linear-gradient(90deg, #e5e7eb 25%, #f0f2f5 50%, #e5e7eb 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 
@@ -251,6 +298,7 @@ useSeoMeta({
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
