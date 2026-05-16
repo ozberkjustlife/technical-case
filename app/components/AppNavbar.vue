@@ -1,3 +1,11 @@
+<script setup lang="ts">
+import { defineAsyncComponent } from "vue";
+
+const ModalOverlay = defineAsyncComponent(
+  () => import("./Common/ModalOverlay.vue"),
+);
+</script>
+
 <template>
   <header class="navbar">
     <div class="navbar__inner">
@@ -7,14 +15,17 @@
       </NuxtLink>
 
       <nav class="navbar__nav">
-        <NuxtLink to="/" class="navbar__nav-link" active-class="navbar__nav-link--active">
+        <NuxtLink
+          to="/"
+          class="navbar__nav-link"
+          active-class="navbar__nav-link--active"
+        >
           Home
         </NuxtLink>
       </nav>
 
-      <button class="navbar__login-btn">
-        Login
-      </button>
+      <button class="navbar__login-btn">Login</button>
+      <modal-overlay />
     </div>
   </header>
 </template>
@@ -83,7 +94,9 @@
   font-weight: 500;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 
   &:hover {
     color: #ffffff;
@@ -103,7 +116,9 @@
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   flex-shrink: 0;
 
   &:hover {
