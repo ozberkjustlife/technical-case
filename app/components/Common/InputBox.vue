@@ -14,7 +14,7 @@ const props = withDefaults(
     error?: string;
     type?: InputType;
     isRequired?: boolean;
-    autocomplete?: boolean;
+    autocomplete?: string;
   }>(),
   {
     isRequired: false,
@@ -23,7 +23,7 @@ const props = withDefaults(
 );
 
 const inputId = useId();
-const hasError = computed(() => Boolean(props.error));
+const hasError = computed(() => props.error?.length > 0);
 </script>
 
 <template>
@@ -42,11 +42,11 @@ const hasError = computed(() => Boolean(props.error));
       :type="type"
       :autocomplete="autocomplete"
       :aria-invalid="hasError || undefined"
-      :aria-describedby="error ? `${inputId}-error` : undefined"
+      :aria-describedby="hasError ? `${inputId}-error` : undefined"
     />
 
     <p
-      v-if="error"
+      v-if="hasError"
       :id="`${inputId}-error`"
       class="input-box__error"
       role="alert"

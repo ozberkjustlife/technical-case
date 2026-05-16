@@ -1,4 +1,8 @@
-import { AuthUser } from "~/types/auth";
+import type { AuthUser } from "~/types/auth";
+// interface AuthUser {
+//   email: string;
+//   password: string;
+// }
 
 export const useAuth = () => {
   const user = useState<AuthUser | null>("auth_user", () => null);
@@ -12,12 +16,21 @@ export const useAuth = () => {
     return !!token.value;
   });
 
-  const login = async () => {
+  const login = async (payload: AuthUser) => {
     try {
       loginError.value = null;
       isAuthLoading.value = true;
     } catch (e) {
       console.error(e);
     }
+  };
+
+  return {
+    user,
+    token,
+    isAuthLoading,
+    loginError,
+    isUserLoggedIn,
+    login,
   };
 };

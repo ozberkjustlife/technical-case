@@ -1,7 +1,36 @@
 <script setup lang="ts">
 import InputBox from "./Common/InputBox.vue";
-const email = ref(null);
-const password = ref(null);
+import { validateUserCredentials } from "../validations/loginValidations";
+import type { AuthUser } from "../types/auth";
+// import { useAuth } from "../composables/useAuth";
+const { login } = useAuth();
+const email = ref("");
+const password = ref("");
+const errors = {
+  email: ref(""),
+  password: ref(""),
+};
+const handleUserSignIn = async () => {
+  try {
+    const signInPayload: AuthUser = {
+      email: email.value,
+      password: password.value,
+    };
+
+    const validationsResult = await validateUserCredentials(signInPayload);
+    if (!validationsResult.isValid) {
+      errors.email.value = validationsResult.errors.email;
+      errors.password.value = validationsResult.errors.password;
+
+      return;
+    }
+    errors.email.value = "";
+    errors.password.value = "";
+    await login(signInPayload);
+  } catch (er) {
+    console.error(er);
+  }
+};
 </script>
 <template>
   <div class="input-modal">
@@ -29,15 +58,17 @@ const password = ref(null);
         type="email"
         v-model="email"
         label="Email"
-        :autocomplete="false"
+        autocomplete="off"
+        :error="errors.email.value"
       />
       <input-box
         type="password"
         v-model="password"
         label="Password"
-        :autocomplete="false"
+        autocomplete="off"
+        :error="errors.password.value"
       />
-      <button class="signIn-btn">Sign in</button>
+      <button class="signIn-btn" @click="handleUserSignIn">Sign in</button>
     </div>
   </div>
 </template>
