@@ -26,7 +26,11 @@ const handleUserSignIn = async () => {
     }
     errors.email.value = "";
     errors.password.value = "";
-    await login(signInPayload);
+    const response = await login(signInPayload);
+
+    if (response == "Incorrect credentials") {
+      // add a error state to modal to indicate incorrect credentials
+    }
   } catch (er) {
     console.error(er);
   }
