@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from "vue";
-
+const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
 const ModalOverlay = defineAsyncComponent(
   () => import("./Common/ModalOverlay.vue"),
 );
@@ -25,7 +25,7 @@ const ModalOverlay = defineAsyncComponent(
       </nav>
 
       <button class="navbar__login-btn">Login</button>
-      <modal-overlay />
+      <modal-overlay><sign-in /></modal-overlay>
     </div>
   </header>
 </template>

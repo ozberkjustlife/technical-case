@@ -1,6 +1,9 @@
 <template>
   <div class="modal-overlay">
-    <slot />
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -12,7 +15,16 @@
   align-items: center;
   display: flex;
   justify-content: center;
+}
+.modal-backdrop {
   background-color: #6b7280;
   opacity: 0.75;
+  inset: 0;
+  position: absolute;
+}
+
+.modal-content {
+  z-index: 1;
+  position: relative;
 }
 </style>
