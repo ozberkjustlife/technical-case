@@ -15,5 +15,10 @@ export default defineEventHandler(async (event) => {
   return {
     success: true,
     token: "loggedIn",
+    user: {
+      email: "abhishek@test.com",
+      firstName: "Abhishek",
+      surName: "Kapoor",
+    },
   };
 });

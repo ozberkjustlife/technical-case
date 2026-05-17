@@ -1,11 +1,7 @@
-import type { AuthUser } from "~/types/auth";
-// interface AuthUser {
-//   email: string;
-//   password: string;
-// }
+import type { AuthUser, loggedInUser } from "~/types/auth";
 
 export const useAuth = () => {
-  const user = useState<AuthUser | null>("auth_user", () => null);
+  const user = useState<loggedInUser | null>("auth_user", () => null);
 
   const authCookie = useCookie<string | null>("auth_token", {
     default: () => null,
@@ -27,13 +23,14 @@ export const useAuth = () => {
       const response = await $fetch<{
         success: boolean;
         token: string;
+        user: loggedInUser;
       }>("/api/auth/login", {
         method: "POST",
         body: payload,
       });
-      // console.log("hi", response);
 
       authCookie.value = response.token;
+      user.value = response.user;
     } catch (error) {
       console.error("Login error", error);
       //assuming base case that login credentails were incorrect

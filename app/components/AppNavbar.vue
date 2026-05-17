@@ -4,7 +4,9 @@ const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
 const ModalOverlay = defineAsyncComponent(
   () => import("./Common/ModalOverlay.vue"),
 );
+import ItemsDropdown from "./Common/ItemsDropdown.vue";
 
+const { user, isUserLoggedIn } = useAuth();
 const { showLoginModal, setLoginModalVisibility } = useLoginModal();
 </script>
 
@@ -25,10 +27,17 @@ const { showLoginModal, setLoginModalVisibility } = useLoginModal();
           Home
         </NuxtLink>
       </nav>
-
-      <button class="navbar__login-btn" @click="setLoginModalVisibility(true)">
-        Login
-      </button>
+      <template v-if="!isUserLoggedIn">
+        <button
+          class="navbar__login-btn"
+          @click="setLoginModalVisibility(true)"
+        >
+          Login
+        </button>
+      </template>
+      <template v-else>
+        <items-dropdown />
+      </template>
       <modal-overlay v-if="showLoginModal"><sign-in /></modal-overlay>
     </div>
   </header>
