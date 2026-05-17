@@ -1,16 +1,25 @@
 <script setup lang="ts">
-const route = useRoute()
-const id = route.params.id as string
+const route = useRoute();
+const { setNewsArticleTitle } = useLoginModal();
+const id = route.params.id as string;
 
-const { data, status } = await useFetchArticleById(id)
+const { data, status } = await useFetchArticleById(id);
 
-const article = computed(() => data.value?.results[0]!)
+const article = computed(() => data.value?.results[0]!);
 
 useSeoMeta({
-  title: () => article.value?.title ?? 'Article',
-  description: () => article.value?.description ?? '',
+  title: () => article.value?.title ?? "Article",
+  description: () => article.value?.description ?? "",
   ogImage: () => article.value?.image_url ?? undefined,
-})
+});
+
+onMounted(() => {
+  setNewsArticleTitle(article.value?.title);
+});
+
+onUnmounted(() => {
+  setNewsArticleTitle(null);
+});
 </script>
 
 <template>
@@ -29,14 +38,18 @@ useSeoMeta({
 
     <div v-else-if="status === 'error'" class="article-detail__error">
       <p>Failed to load the article. Please try again later.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
 
     <article v-else-if="article" class="article-detail__content">
       <div class="article-detail__meta">
         <span class="article-detail__source">{{ article.source_name }}</span>
         <span class="article-detail__dot">·</span>
-        <time class="article-detail__date">{{ article.pubDate.slice(0, 10) }}</time>
+        <time class="article-detail__date">{{
+          article.pubDate.slice(0, 10)
+        }}</time>
         <span v-if="article.language" class="article-detail__lang">
           {{ article.language.toUpperCase() }}
         </span>
@@ -80,7 +93,9 @@ useSeoMeta({
 
     <div v-else class="article-detail__error">
       <p>Article not found.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
   </div>
 </template>
@@ -203,7 +218,9 @@ useSeoMeta({
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   align-self: flex-start;
 
   &:hover {
@@ -220,7 +237,12 @@ useSeoMeta({
 
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #e5e7eb 25%, lighten(#e5e7eb, 3%) 50%, #e5e7eb 75%);
+  background: linear-gradient(
+    90deg,
+    #e5e7eb 25%,
+    lighten(#e5e7eb, 3%) 50%,
+    #e5e7eb 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 

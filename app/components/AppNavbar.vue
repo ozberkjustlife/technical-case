@@ -4,6 +4,8 @@ const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
 const ModalOverlay = defineAsyncComponent(
   () => import("./Common/ModalOverlay.vue"),
 );
+
+const { showLoginModal, setLoginModalVisibility } = useLoginModal();
 </script>
 
 <template>
@@ -24,8 +26,10 @@ const ModalOverlay = defineAsyncComponent(
         </NuxtLink>
       </nav>
 
-      <button class="navbar__login-btn">Login</button>
-      <modal-overlay><sign-in /></modal-overlay>
+      <button class="navbar__login-btn" @click="setLoginModalVisibility(true)">
+        Login
+      </button>
+      <modal-overlay v-if="showLoginModal"><sign-in /></modal-overlay>
     </div>
   </header>
 </template>

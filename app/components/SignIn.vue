@@ -2,10 +2,21 @@
 import InputBox from "./Common/InputBox.vue";
 import { validateUserCredentials } from "../validations/loginValidations";
 import type { AuthUser } from "../types/auth";
-// import { useAuth } from "../composables/useAuth";
+
 const { login } = useAuth();
+const { newsArticleTitle, setLoginModalVisibility } = useLoginModal();
+const route = useRoute();
+
+const showArticleTitle = ref<boolean>(false);
+onMounted(() => {
+  console.log(route);
+  if (route.name == "news-id") {
+    showArticleTitle.value = true;
+  }
+});
 const email = ref("");
 const password = ref("");
+
 const errors = {
   email: ref(""),
   password: ref(""),
@@ -40,7 +51,12 @@ const handleUserSignIn = async () => {
   <div class="input-modal">
     <div class="signIn-header">
       <span class="title">Sign in to NewsHub</span>
-      <button type="button" class="closeForm-btn" aria-label="Close sign in">
+      <button
+        type="button"
+        class="closeForm-btn"
+        aria-label="Close sign in"
+        @click="setLoginModalVisibility(false)"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
@@ -56,6 +72,9 @@ const handleUserSignIn = async () => {
           />
         </svg>
       </button>
+    </div>
+    <div v-if="showArticleTitle">
+      Sign in to easily read more articles like "{{ newsArticleTitle }}"
     </div>
     <div class="signIn-content">
       <input-box
