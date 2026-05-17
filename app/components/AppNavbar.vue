@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { defineAsyncComponent } from "vue";
-const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
-const ModalOverlay = defineAsyncComponent(
-  () => import("./Common/ModalOverlay.vue"),
-);
 import ItemsDropdown from "./Common/ItemsDropdown.vue";
+import ModalOverlay from "./Common/ModalOverlay.vue";
 
-const { user, isUserLoggedIn } = useAuth();
+const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
+
+const { isUserLoggedIn } = useAuth();
 const { showLoginModal, setLoginModalVisibility } = useLoginModal();
+
+const openLoginModal = () => {
+  setLoginModalVisibility(true);
+};
 </script>
 
 <template>
@@ -28,18 +31,12 @@ const { showLoginModal, setLoginModalVisibility } = useLoginModal();
         </NuxtLink>
       </nav>
       <template v-if="!isUserLoggedIn">
-        <button
-          class="navbar__login-btn"
-          @click="setLoginModalVisibility(true)"
-        >
+        <button type="button" class="navbar__login-btn" @click="openLoginModal">
           Login
         </button>
       </template>
       <template v-else>
-        <!-- since we are displaying user details for logged in user, the ssr leads to hydration issues -->
-        <client-only>
-          <items-dropdown />
-        </client-only>
+        <items-dropdown />
       </template>
       <modal-overlay v-if="showLoginModal"><sign-in /></modal-overlay>
     </div>

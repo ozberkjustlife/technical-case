@@ -15,17 +15,15 @@ export const useAuth = () => {
     return !!authCookie.value;
   });
 
-  onBeforeMount(() => {
-    // we can add a /user endpoint to fetch the details again from the
-    // BE incase of refresh or re-instating the session like opening the tab again
-    if (authCookie.value) {
-      user.value = {
-        email: "abhishek@test.com",
-        firstName: "Abhishek",
-        surName: "Kapoor",
-      };
-    }
-  });
+  // we can add a /user endpoint to fetch the details again from the
+  // BE incase of refresh or re-instating the session like opening the tab again
+  if (authCookie.value && !user.value) {
+    user.value = {
+      email: "abhishek@test.com",
+      firstName: "Abhishek",
+      surName: "Kapoor",
+    };
+  }
 
   const login = async (payload: AuthUser) => {
     try {
@@ -42,7 +40,6 @@ export const useAuth = () => {
       authCookie.value = response.token;
       user.value = response.user;
     } catch (error) {
-      console.error("Login error", error);
       //assuming base case that login credentails were incorrect
       return "Incorrect credentials";
     } finally {

@@ -1,14 +1,20 @@
 <script setup lang="ts">
 const isOpen = ref(false);
 const { user, logUserOut } = useAuth();
+
+const userFullName = computed(() => {
+  if (!user.value) return "";
+  return `${user.value.firstName} ${user.value.surName ?? ""}`.trim();
+});
+
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value;
 };
 
-const userFullName = computed(() => {
-  if (!user.value) return "";
-  return `${user.value.firstName} ${user.value.surName ?? ""}`;
-});
+const handleUserLogout = () => {
+  isOpen.value = false;
+  logUserOut();
+};
 </script>
 
 <template>
@@ -18,7 +24,7 @@ const userFullName = computed(() => {
         xmlns="http://www.w3.org/2000/svg"
         fill="none"
         viewBox="0 0 24 24"
-        strokeWidth="{1.5}"
+        strokeWidth="1.5"
         stroke="currentColor"
         height="20"
         width="20"
@@ -33,7 +39,7 @@ const userFullName = computed(() => {
     </button>
 
     <div v-if="isOpen" class="dropdown-menu">
-      <button class="dropdown-item" @click="logUserOut">Logout</button>
+      <button class="dropdown-item" @click="handleUserLogout">Logout</button>
     </div>
   </div>
 </template>

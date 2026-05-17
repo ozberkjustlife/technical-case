@@ -18,12 +18,12 @@ const props = withDefaults(
   }>(),
   {
     isRequired: false,
-    autocomplete: true,
+    autocomplete: "off",
   },
 );
 
 const inputId = useId();
-const hasError = computed(() => props.error?.length > 0);
+const hasError = computed(() => !!props.error);
 </script>
 
 <template>
