@@ -16,6 +16,18 @@ export const useAuth = () => {
     return !!authCookie.value;
   });
 
+  onBeforeMount(() => {
+    // we can add a /user endpoint to fetch the details again from the
+    // BE incase of refresh or re-instating the session like opening the tab again
+    if (authCookie.value) {
+      user.value = {
+        email: "abhishek@test.com",
+        firstName: "Abhishek",
+        surName: "Kapoor",
+      };
+    }
+  });
+
   const login = async (payload: AuthUser) => {
     try {
       loginError.value = null;
@@ -40,6 +52,12 @@ export const useAuth = () => {
     }
   };
 
+  const logUserOut = () => {
+    //since we are fetching cookie/token from BE, best we have an api to invalidate the session altogether
+    authCookie.value = null;
+    user.value = null;
+  };
+
   return {
     user,
     authCookie,
@@ -47,5 +65,6 @@ export const useAuth = () => {
     loginError,
     isUserLoggedIn,
     login,
+    logUserOut,
   };
 };

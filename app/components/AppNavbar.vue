@@ -36,7 +36,10 @@ const { showLoginModal, setLoginModalVisibility } = useLoginModal();
         </button>
       </template>
       <template v-else>
-        <items-dropdown />
+        <!-- since we are displaying user details for logged in user, the ssr leads to hydration issues -->
+        <client-only>
+          <items-dropdown />
+        </client-only>
       </template>
       <modal-overlay v-if="showLoginModal"><sign-in /></modal-overlay>
     </div>

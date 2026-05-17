@@ -1,26 +1,39 @@
 <script setup lang="ts">
 const isOpen = ref(false);
-
+const { user, logUserOut } = useAuth();
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value;
 };
 
-const handleAction = (action: string) => {
-  console.log(action);
-  isOpen.value = false;
-};
+const userFullName = computed(() => {
+  if (!user.value) return "";
+  return `${user.value.firstName} ${user.value.surName ?? ""}`;
+});
 </script>
 
 <template>
   <div class="dropdown">
-    <button class="dropdown-trigger" @click="toggleDropdown">Options</button>
+    <button class="dropdown-trigger dropdown-user" @click="toggleDropdown">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth="{1.5}"
+        stroke="currentColor"
+        height="20"
+        width="20"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+        />
+      </svg>
+      {{ userFullName }}
+    </button>
 
     <div v-if="isOpen" class="dropdown-menu">
-      <button class="dropdown-item" @click="handleAction('Edit')">Edit</button>
-
-      <button class="dropdown-item" @click="handleAction('Delete')">
-        Delete
-      </button>
+      <button class="dropdown-item" @click="logUserOut">Logout</button>
     </div>
   </div>
 </template>
@@ -42,11 +55,16 @@ const handleAction = (action: string) => {
     background-color: #f9fafb;
   }
 }
+.dropdown-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 
 .dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
 
   min-width: 160px;
   padding: 8px;
