@@ -7,12 +7,21 @@ const { data, status } = await useFetchArticleById(id);
 
 const article = computed(() => data.value?.results[0]!);
 
+const processedArticleTitle = computed(() => {
+  const title = article.value?.title ?? "Article";
+  return title.length > 60 ? title.slice(0, 57) + "..." : title;
+});
+const processedArticleDescription = computed(() => {
+  const desc = article.value?.description ?? "";
+  return desc.length > 160 ? desc.slice(0, 157) + "..." : desc;
+});
+
 useSeoMeta({
-  title: () => article.value?.title ?? "Article",
-  description: () => article.value?.description ?? "",
+  title: () => processedArticleTitle.value,
+  description: () => processedArticleDescription.value,
   ogImage: () => article.value?.image_url ?? undefined,
-  ogTitle: () => article.value?.title ?? "Article",
-  ogDescription: () => article.value?.description ?? "",
+  ogTitle: () => processedArticleTitle.value,
+  ogDescription: () => processedArticleDescription.value,
 });
 
 onMounted(() => {
