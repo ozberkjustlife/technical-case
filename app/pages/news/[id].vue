@@ -5,7 +5,7 @@ import { formatDate } from "~/utils/commonFormatters";
 const route = useRoute();
 const { setNewsArticleTitle } = useLoginModal();
 const id = route.params.id as string;
-const { data, status } = await useFetchArticleById(id);
+const { data, status } = useFetchArticleById(id);
 
 const article = computed(() => data.value?.results[0]!);
 
