@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { sanitizeUrl } from "~/utils/securityHelpers";
 const route = useRoute();
 const { setNewsArticleTitle } = useLoginModal();
 const id = route.params.id as string;
-
 const { data, status } = await useFetchArticleById(id);
 
 const article = computed(() => data.value?.results[0]!);
@@ -15,6 +15,8 @@ const processedArticleDescription = computed(() => {
   const desc = article.value?.description ?? "";
   return desc.length > 160 ? desc.slice(0, 157) + "..." : desc;
 });
+
+const safeArticleLink = computed(() => sanitizeUrl(article.value?.link));
 
 useSeoMeta({
   title: () => processedArticleTitle.value,
@@ -91,8 +93,8 @@ onUnmounted(() => {
       </p>
 
       <a
-        v-if="article.link"
-        :href="article.link"
+        v-if="safeArticleLink"
+        :href="safeArticleLink"
         target="_blank"
         rel="noopener noreferrer"
         class="article-detail__read-more"
