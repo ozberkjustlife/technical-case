@@ -17,7 +17,7 @@ export function useFetchArticles(pageToken: Ref<string | null | undefined>) {
 }
 
 export function useFetchArticleById(id: string) {
-  return useAsyncData(`article-${id}`, () =>
+  return useAsyncData(() =>
     $fetch<NewsApiResponse>(`/api/news/getArticle?id=${id}`),
   );
 }
