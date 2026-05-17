@@ -1,10 +1,16 @@
 export default defineNuxtConfig({
-  compatibilityDate: '2026-01-01',
+  compatibilityDate: "2026-01-01",
   devtools: { enabled: true },
-  css: ['~/assets/styles/main.scss'],
+  css: ["~/assets/styles/main.scss"],
   runtimeConfig: {
     public: {
-      newsApiKey: '',
+      newsApiKey: "",
     },
   },
-})
+  app: {
+    head: {
+      htmlAttrs: { lang: "en" },
+      link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
+    },
+  },
+});
