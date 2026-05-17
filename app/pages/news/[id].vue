@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { sanitizeUrl } from "~/utils/securityHelpers";
+import { formatDate } from "~/utils/commonFormatters";
+
 const route = useRoute();
 const { setNewsArticleTitle } = useLoginModal();
 const id = route.params.id as string;
@@ -16,6 +18,7 @@ const processedArticleDescription = computed(() => {
   return desc.length > 160 ? desc.slice(0, 157) + "..." : desc;
 });
 
+const normalizedPublishDate = computed(() => formatDate(article.value.pubDate));
 const safeArticleLink = computed(() => sanitizeUrl(article.value?.link));
 
 useSeoMeta({
@@ -60,9 +63,7 @@ onUnmounted(() => {
       <div class="article-detail__meta">
         <span class="article-detail__source">{{ article.source_name }}</span>
         <span class="article-detail__dot">·</span>
-        <time class="article-detail__date">{{
-          article.pubDate.slice(0, 10)
-        }}</time>
+        <time class="article-detail__date">{{ normalizedPublishDate }}</time>
         <span v-if="article.language" class="article-detail__lang">
           {{ article.language.toUpperCase() }}
         </span>

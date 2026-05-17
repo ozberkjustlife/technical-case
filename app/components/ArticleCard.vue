@@ -1,18 +1,10 @@
 <script setup lang="ts">
 import type { Article } from "~/types/news";
-
+import { formatDate } from "~/utils/commonFormatters";
 const props = defineProps<{
   article: Article;
 }>();
-const formattedDate = computed(() => {
-  if (!props.article.pubDate) return "";
-
-  return new Date(props.article.pubDate).toLocaleDateString("en-US", {
-    month: "short",
-    day: "2-digit",
-    year: "numeric",
-  });
-});
+const normalizedPublishDate = computed(() => formatDate(props.article.pubDate));
 </script>
 
 <template>
@@ -34,7 +26,7 @@ const formattedDate = computed(() => {
       <div class="article-card__meta">
         <span class="article-card__source">{{ article.source_name }}</span>
         <span class="article-card__dot">·</span>
-        <time class="article-card__date">{{ formattedDate }}</time>
+        <time class="article-card__date">{{ normalizedPublishDate }}</time>
       </div>
       <h2 class="article-card__title">{{ article.title }}</h2>
       <div class="article-card__categories">
