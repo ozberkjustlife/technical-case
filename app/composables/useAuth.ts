@@ -9,7 +9,6 @@ export const useAuth = () => {
     sameSite: "lax",
   });
 
-  const isAuthLoading = ref<boolean>(false);
   const loginError = ref<string | null>(null);
 
   const isUserLoggedIn = computed(() => {
@@ -31,7 +30,6 @@ export const useAuth = () => {
   const login = async (payload: AuthUser) => {
     try {
       loginError.value = null;
-      isAuthLoading.value = true;
       const response = await $fetch<{
         success: boolean;
         token: string;
@@ -48,7 +46,6 @@ export const useAuth = () => {
       //assuming base case that login credentails were incorrect
       return "Incorrect credentials";
     } finally {
-      isAuthLoading.value = false;
     }
   };
 
@@ -61,7 +58,6 @@ export const useAuth = () => {
   return {
     user,
     authCookie,
-    isAuthLoading,
     loginError,
     isUserLoggedIn,
     login,

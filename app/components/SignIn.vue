@@ -8,11 +8,13 @@ const { newsArticleTitle, setLoginModalVisibility } = useLoginModal();
 const route = useRoute();
 
 const showArticleTitle = ref<boolean>(false);
+const isLoginLoading = ref<boolean>(false);
 onMounted(() => {
   if (route.name === "news-id") {
     showArticleTitle.value = true;
   }
 });
+
 const email = ref("");
 const password = ref("");
 
@@ -20,8 +22,11 @@ const errors = {
   email: ref(""),
   password: ref(""),
 };
+const loginError = ref("");
 const handleUserSignIn = async () => {
   try {
+    isLoginLoading.value = true;
+    loginError.value = "";
     const signInPayload: AuthUser = {
       email: email.value,
       password: password.value,
@@ -38,11 +43,15 @@ const handleUserSignIn = async () => {
     errors.password.value = "";
     const response = await login(signInPayload);
 
-    if (response == "Incorrect credentials") {
-      // add a error state to modal to indicate incorrect credentials
+    if (response === "Incorrect credentials") {
+      loginError.value = "Incorrect email or password. Please try again.";
+      return;
     }
+    setLoginModalVisibility(false);
   } catch (er) {
     console.error(er);
+  } finally {
+    isLoginLoading.value = false;
   }
 };
 </script>
@@ -116,13 +125,29 @@ const handleUserSignIn = async () => {
         autocomplete="off"
         :error="errors.password.value"
       />
+      <p
+        v-if="loginError"
+        class="sign-in-modal__login-error"
+        role="alert"
+      >
+        {{ loginError }}
+      </p>
       <button
         type="button"
         class="sign-in-modal__submit"
+        :class="{ 'sign-in-modal__submit--loading': isLoginLoading }"
+        :disabled="isLoginLoading"
+        :aria-busy="isLoginLoading"
         @click="handleUserSignIn"
       >
-        Sign in
+        <span
+          v-if="isLoginLoading"
+          class="sign-in-modal__loader"
+          aria-hidden="true"
+        />
+        <span>{{ isLoginLoading ? "Signing in…" : "Sign in" }}</span>
         <svg
+          v-if="!isLoginLoading"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
@@ -338,6 +363,13 @@ $text-muted: #64748b;
     }
   }
 
+  &__login-error {
+    margin: -0.5rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: #ef4444;
+  }
+
   &__submit {
     display: flex;
     align-items: center;
@@ -389,6 +421,35 @@ $text-muted: #64748b;
       outline: 2px solid $brand-navy;
       outline-offset: 3px;
     }
+
+    &--loading {
+      cursor: wait;
+      pointer-events: none;
+      filter: none;
+      transform: none;
+      box-shadow:
+        0 4px 14px rgba(233, 69, 96, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    &:disabled {
+      opacity: 0.92;
+    }
+  }
+
+  &__loader {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: sign-in-spin 0.65s linear infinite;
+  }
+}
+
+@keyframes sign-in-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 </style>
