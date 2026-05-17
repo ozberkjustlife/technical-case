@@ -9,8 +9,7 @@ const route = useRoute();
 
 const showArticleTitle = ref<boolean>(false);
 onMounted(() => {
-  console.log(route);
-  if (route.name == "news-id") {
+  if (route.name === "news-id") {
     showArticleTitle.value = true;
   }
 });
@@ -48,12 +47,20 @@ const handleUserSignIn = async () => {
 };
 </script>
 <template>
-  <div class="input-modal">
-    <div class="signIn-header">
-      <span class="title">Sign in to NewsHub</span>
+  <div class="sign-in-modal">
+    <div class="sign-in-modal__accent" aria-hidden="true" />
+
+    <header class="sign-in-modal__header">
+      <div class="sign-in-modal__brand">
+        <span class="sign-in-modal__logo">N</span>
+        <div class="sign-in-modal__headline">
+          <h2 class="sign-in-modal__title">Welcome back</h2>
+          <p class="sign-in-modal__subtitle">Sign in to NewsHub</p>
+        </div>
+      </div>
       <button
         type="button"
-        class="closeForm-btn"
+        class="sign-in-modal__close"
         aria-label="Close sign in"
         @click="setLoginModalVisibility(false)"
       >
@@ -61,8 +68,8 @@ const handleUserSignIn = async () => {
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"
           fill="currentColor"
-          width="24"
-          height="24"
+          width="20"
+          height="20"
           aria-hidden="true"
         >
           <path
@@ -72,11 +79,29 @@ const handleUserSignIn = async () => {
           />
         </svg>
       </button>
+    </header>
+
+    <div v-if="showArticleTitle" class="sign-in-modal__callout">
+      <svg
+        class="sign-in-modal__callout-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          d="M4.5 6.75A2.25 2.25 0 0 1 6.75 4.5h10.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75ZM8.25 9.75a.75.75 0 0 0 0 1.5h7.5a.75.75 0 0 0 0-1.5h-7.5Zm0 3.75a.75.75 0 0 0 0 1.5h4.5a.75.75 0 0 0 0-1.5h-4.5Z"
+        />
+      </svg>
+      <p class="sign-in-modal__callout-text">
+        Sign in to easily read more articles like
+        <span class="sign-in-modal__callout-article"
+          >"{{ newsArticleTitle }}"</span
+        >
+      </p>
     </div>
-    <div v-if="showArticleTitle">
-      Sign in to easily read more articles like "{{ newsArticleTitle }}"
-    </div>
-    <div class="signIn-content">
+
+    <div class="sign-in-modal__form">
       <input-box
         type="email"
         v-model="email"
@@ -91,87 +116,279 @@ const handleUserSignIn = async () => {
         autocomplete="off"
         :error="errors.password.value"
       />
-      <button class="signIn-btn" @click="handleUserSignIn">Sign in</button>
+      <button
+        type="button"
+        class="sign-in-modal__submit"
+        @click="handleUserSignIn"
+      >
+        Sign in
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
     </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-.input-modal {
-  background-color: white;
-  padding: 36px 28px;
-  border-radius: 0.375rem;
-  max-width: 36rem;
-  min-width: 30rem;
-  display: inline-block;
-  opacity: 100%;
-}
+$brand-navy: #1a1a2e;
+$brand-red: #e94560;
+$brand-red-dark: #c73550;
+$text-primary: #0f172a;
+$text-muted: #64748b;
 
-.signIn-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.sign-in-modal {
+  position: relative;
+  width: 100%;
+  max-width: 26rem;
+  overflow: hidden;
+  padding: 1.75rem 1.75rem 1.875rem;
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1rem;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.04),
+    0 24px 48px -12px rgba(26, 26, 46, 0.25),
+    0 12px 24px -8px rgba(233, 69, 96, 0.12);
 
-  .title {
-    font-size: 1.25rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    color: #111827;
+  @media (max-width: 480px) {
+    padding: 1.5rem 1.25rem 1.625rem;
+    border-radius: 0.875rem;
   }
-}
 
-.signIn-content {
-  margin-top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+  &__accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $brand-navy 0%, $brand-red 100%);
+  }
 
-.closeForm-btn {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem;
-  background: none;
-  color: #6b7280;
-  cursor: pointer;
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
 
-  svg {
-    display: block;
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  &__logo {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, $brand-red 0%, $brand-red-dark 100%);
+    color: #ffffff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    border-radius: 0.625rem;
+    box-shadow: 0 4px 12px rgba(233, 69, 96, 0.35);
+  }
+
+  &__headline {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    color: $text-primary;
+  }
+
+  &__subtitle {
+    margin: 0.125rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: $text-muted;
+    letter-spacing: 0.01em;
+  }
+
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: $text-muted;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.2s ease;
+
+    &:hover {
+      color: $text-primary;
+      background: rgba(15, 23, 42, 0.1);
+      transform: scale(1.05);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $brand-red;
+      outline-offset: 2px;
+    }
+  }
+
+  &__callout {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 0.875rem 1rem;
+    background: linear-gradient(
+      135deg,
+      rgba(233, 69, 96, 0.08) 0%,
+      rgba(26, 26, 46, 0.04) 100%
+    );
+    border: 1px solid rgba(233, 69, 96, 0.15);
+    border-radius: 0.75rem;
+    border-left: 3px solid $brand-red;
+  }
+
+  &__callout-icon {
+    flex-shrink: 0;
     width: 1.25rem;
     height: 1.25rem;
+    margin-top: 0.125rem;
+    color: $brand-red;
   }
 
-  &:hover {
-    color: #334155;
-    transform: translateY(-1px);
+  &__callout-text {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: $text-muted;
   }
 
-  &:active {
-    transform: translateY(0);
-  }
-}
-
-.signIn-btn {
-  padding: 12px 24px;
-  background-color: #e94560;
-  color: #ffffff;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-  flex-shrink: 0;
-
-  &:hover {
-    background-color: #c73550;
-    transform: translateY(-1px);
+  &__callout-article {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $text-primary;
+    line-height: 1.4;
   }
 
-  &:active {
-    transform: translateY(0);
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    margin-top: 1.5rem;
+
+    :deep(.input-box) {
+      gap: 0.5rem;
+    }
+
+    :deep(.input-box__label) {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+    }
+
+    :deep(.input-box__field) {
+      padding: 0.75rem 0.875rem;
+      font-size: 0.9375rem;
+      background-color: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 0.625rem;
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+
+      &::placeholder {
+        color: #94a3b8;
+      }
+
+      &:hover {
+        border-color: #cbd5e1;
+      }
+
+      &:focus {
+        border-color: $brand-red;
+        box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.12);
+      }
+    }
+  }
+
+  &__submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    border-radius: 0.625rem;
+    background: linear-gradient(135deg, $brand-red 0%, $brand-red-dark 100%);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow:
+      0 4px 14px rgba(233, 69, 96, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      filter 0.2s ease;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+      transition: transform 0.2s ease;
+    }
+
+    &:hover {
+      filter: brightness(1.05);
+      transform: translateY(-2px);
+      box-shadow:
+        0 8px 20px rgba(233, 69, 96, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+      svg {
+        transform: translateX(3px);
+      }
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(233, 69, 96, 0.35);
+    }
+
+    &:focus-visible {
+      outline: 2px solid $brand-navy;
+      outline-offset: 3px;
+    }
   }
 }
 </style>
