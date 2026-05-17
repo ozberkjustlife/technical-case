@@ -9,8 +9,6 @@ export const useAuth = () => {
     sameSite: "lax",
   });
 
-  const loginError = ref<string | null>(null);
-
   const isUserLoggedIn = computed(() => {
     return !!authCookie.value;
   });
@@ -27,7 +25,6 @@ export const useAuth = () => {
 
   const login = async (payload: AuthUser) => {
     try {
-      loginError.value = null;
       const response = await $fetch<{
         success: boolean;
         token: string;
@@ -55,7 +52,6 @@ export const useAuth = () => {
   return {
     user,
     authCookie,
-    loginError,
     isUserLoggedIn,
     login,
     logUserOut,

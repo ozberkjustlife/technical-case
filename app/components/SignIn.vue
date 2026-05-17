@@ -18,10 +18,10 @@ onMounted(() => {
 const email = ref("");
 const password = ref("");
 
-const errors = {
+const errors = reactive({
   email: ref(""),
   password: ref(""),
-};
+});
 const loginError = ref("");
 const handleUserSignIn = async () => {
   try {
@@ -32,15 +32,15 @@ const handleUserSignIn = async () => {
       password: password.value,
     };
 
-    const validationsResult = await validateUserCredentials(signInPayload);
+    const validationsResult = validateUserCredentials(signInPayload);
     if (!validationsResult.isValid) {
-      errors.email.value = validationsResult.errors.email;
-      errors.password.value = validationsResult.errors.password;
+      errors.email = validationsResult.errors.email;
+      errors.password = validationsResult.errors.password;
 
       return;
     }
-    errors.email.value = "";
-    errors.password.value = "";
+    errors.email = "";
+    errors.password = "";
     const response = await login(signInPayload);
 
     if (response === "Incorrect credentials") {
@@ -116,24 +116,20 @@ const handleUserSignIn = async () => {
         v-model="email"
         label="Email"
         autocomplete="off"
-        :error="errors.email.value"
+        :error="errors.email"
       />
       <input-box
         type="password"
         v-model="password"
         label="Password"
         autocomplete="off"
-        :error="errors.password.value"
+        :error="errors.password"
       />
-      <p
-        v-if="loginError"
-        class="sign-in-modal__login-error"
-        role="alert"
-      >
+      <p v-if="loginError" class="sign-in-modal__login-error" role="alert">
         {{ loginError }}
       </p>
       <button
-        type="button"
+        type="submit"
         class="sign-in-modal__submit"
         :class="{ 'sign-in-modal__submit--loading': isLoginLoading }"
         :disabled="isLoginLoading"

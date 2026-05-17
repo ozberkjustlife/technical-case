@@ -11,6 +11,8 @@ useSeoMeta({
   title: () => article.value?.title ?? "Article",
   description: () => article.value?.description ?? "",
   ogImage: () => article.value?.image_url ?? undefined,
+  ogTitle: () => article.value?.title ?? "Article",
+  ogDescription: () => article.value?.description ?? "",
 });
 
 onMounted(() => {

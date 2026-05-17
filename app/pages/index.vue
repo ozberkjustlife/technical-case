@@ -1,44 +1,48 @@
 <script setup lang="ts">
-const pageStack = ref<(string | null)[]>([null])
-const currentPageIndex = ref(0)
+const pageStack = ref<(string | null)[]>([null]);
+const currentPageIndex = ref(0);
 
-const currentToken = computed(() => pageStack.value[currentPageIndex.value])
+const currentToken = computed(() => pageStack.value[currentPageIndex.value]);
 
-const { data, status } = await useFetchArticles(currentToken)
+const { data, status } = await useFetchArticles(currentToken);
 
 const articles = computed(() => {
-  if (data.value?.status !== 'success') return []
-  return data.value.results
-})
+  if (data.value?.status !== "success") return [];
+  return data.value.results;
+});
 
-const canGoNext = computed(() => !!data.value?.nextPage)
-const canGoPrev = computed(() => currentPageIndex.value > 0)
+const canGoNext = computed(() => !!data.value?.nextPage);
+const canGoPrev = computed(() => currentPageIndex.value > 0);
 
 function goNext() {
-  const nextToken = data.value?.nextPage
-  if (!nextToken) return
+  const nextToken = data.value?.nextPage;
+  if (!nextToken) return;
   if (currentPageIndex.value === pageStack.value.length - 1) {
-    pageStack.value = [...pageStack.value, nextToken]
+    pageStack.value = [...pageStack.value, nextToken];
   }
-  currentPageIndex.value++
+  currentPageIndex.value++;
 }
 
 function goPrev() {
-  if (currentPageIndex.value === 0) return
-  currentPageIndex.value--
+  if (currentPageIndex.value === 0) return;
+  currentPageIndex.value--;
 }
 
 useSeoMeta({
-  title: 'NewsHub — Latest News',
-  description: 'Stay up to date with the latest news from around the world.',
-})
+  title: "NewsHub — Latest News",
+  description: "Stay up to date with the latest news from around the world.",
+  ogTitle: "NewsHub — Latest News",
+  ogDescription: "Stay up to date with the latest news from around the world.",
+});
 </script>
 
 <template>
   <div class="news-list">
     <div class="news-list__header">
       <h1 class="news-list__title">Latest News</h1>
-      <p class="news-list__subtitle">Stories from around the world, updated in real time</p>
+      <p class="news-list__subtitle">
+        Stories from around the world, updated in real time
+      </p>
     </div>
 
     <div v-if="status === 'pending'" class="news-list__loader">
@@ -115,7 +119,12 @@ useSeoMeta({
 .skeleton-card {
   height: 340px;
   border-radius: 12px;
-  background: linear-gradient(90deg, #e5e7eb 25%, lighten(#e5e7eb, 3%) 50%, #e5e7eb 75%);
+  background: linear-gradient(
+    90deg,
+    #e5e7eb 25%,
+    lighten(#e5e7eb, 3%) 50%,
+    #e5e7eb 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
