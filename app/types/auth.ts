@@ -8,3 +8,9 @@ export interface loggedInUser {
   firstName: string;
   surName: string;
 }
+
+export interface loginResponse {
+  success: boolean;
+  token: string;
+  user: loggedInUser;
+}

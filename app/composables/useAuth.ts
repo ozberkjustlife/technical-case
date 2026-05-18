@@ -1,4 +1,4 @@
-import type { AuthUser, loggedInUser } from "~/types/auth";
+import type { AuthUser, loggedInUser, loginResponse } from "~/types/auth";
 
 export const useAuth = () => {
   const user = useState<loggedInUser | null>("auth_user", () => null);
@@ -25,11 +25,7 @@ export const useAuth = () => {
 
   const login = async (payload: AuthUser) => {
     try {
-      const response = await $fetch<{
-        success: boolean;
-        token: string;
-        user: loggedInUser;
-      }>("/api/auth/login", {
+      const response = await $fetch<loginResponse>("/api/auth/login", {
         method: "POST",
         body: payload,
       });
