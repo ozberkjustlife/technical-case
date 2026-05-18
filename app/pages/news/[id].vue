@@ -29,9 +29,14 @@ useSeoMeta({
   ogDescription: () => processedArticleDescription.value,
 });
 
-onMounted(() => {
-  setNewsArticleTitle(article.value?.title);
-});
+watch(
+  () => article.value?.title,
+  (title) => {
+    const normalizedTitle = title?.trim();
+    setNewsArticleTitle(normalizedTitle || null);
+  },
+  { immediate: true },
+);
 
 onUnmounted(() => {
   setNewsArticleTitle(null);
