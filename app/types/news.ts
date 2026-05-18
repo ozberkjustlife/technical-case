@@ -29,3 +29,7 @@ export interface NewsApiResponse {
 export interface GetArticleQuery {
   id: string;
 }
+
+export interface GetArticleList {
+  page?: string;
+}

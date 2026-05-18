@@ -3,9 +3,8 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   css: ["~/assets/styles/main.scss"],
   runtimeConfig: {
-    public: {
-      newsApiKey: "",
-    },
+    newsApiKey: "",
+    public: {},
   },
   app: {
     head: {
