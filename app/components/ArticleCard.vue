@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Article } from '~/types/news'
-
-defineProps<{
-  article: Article
-}>()
+import type { Article } from "~/types/news";
+import { formatDate } from "~/utils/commonFormatters";
+const props = defineProps<{
+  article: Article;
+}>();
+const normalizedPublishDate = computed(() => formatDate(props.article.pubDate));
 </script>
 
 <template>
@@ -25,7 +26,7 @@ defineProps<{
       <div class="article-card__meta">
         <span class="article-card__source">{{ article.source_name }}</span>
         <span class="article-card__dot">·</span>
-        <time class="article-card__date">{{ article.pubDate.slice(0, 10) }}</time>
+        <time class="article-card__date">{{ normalizedPublishDate }}</time>
       </div>
       <h2 class="article-card__title">{{ article.title }}</h2>
       <div class="article-card__categories">
@@ -50,13 +51,17 @@ defineProps<{
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   border: 1px solid #e5e7eb;
-  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
   height: 100%;
 
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     transform: translateY(-2px);
     border-color: #d1d5db;
+    background-color: #f9fafb;
   }
 }
 

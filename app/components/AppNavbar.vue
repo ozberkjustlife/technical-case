@@ -1,3 +1,18 @@
+<script setup lang="ts">
+import { defineAsyncComponent } from "vue";
+import ItemsDropdown from "./Common/ItemsDropdown.vue";
+import ModalOverlay from "./Common/ModalOverlay.vue";
+
+const SignIn = defineAsyncComponent(() => import("./SignIn.vue"));
+
+const { isUserLoggedIn } = useAuth();
+const { showLoginModal, setLoginModalVisibility } = useLoginModal();
+
+const openLoginModal = () => {
+  setLoginModalVisibility(true);
+};
+</script>
+
 <template>
   <header class="navbar">
     <div class="navbar__inner">
@@ -7,14 +22,23 @@
       </NuxtLink>
 
       <nav class="navbar__nav">
-        <NuxtLink to="/" class="navbar__nav-link" active-class="navbar__nav-link--active">
+        <NuxtLink
+          to="/"
+          class="navbar__nav-link"
+          active-class="navbar__nav-link--active"
+        >
           Home
         </NuxtLink>
       </nav>
-
-      <button class="navbar__login-btn">
-        Login
-      </button>
+      <template v-if="!isUserLoggedIn">
+        <button type="button" class="navbar__login-btn" @click="openLoginModal">
+          Login
+        </button>
+      </template>
+      <template v-else>
+        <items-dropdown />
+      </template>
+      <modal-overlay v-if="showLoginModal"><sign-in /></modal-overlay>
     </div>
   </header>
 </template>
@@ -83,7 +107,9 @@
   font-weight: 500;
   padding: 4px 8px;
   border-radius: 6px;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
 
   &:hover {
     color: #ffffff;
@@ -103,7 +129,9 @@
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   flex-shrink: 0;
 
   &:hover {

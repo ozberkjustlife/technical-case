@@ -1,0 +1,55 @@
+import type { AuthUser, loggedInUser, loginResponse } from "~/types/auth";
+
+export const useAuth = () => {
+  const user = useState<loggedInUser | null>("auth_user", () => null);
+
+  const authCookie = useCookie<string | null>("auth_token", {
+    default: () => null,
+    maxAge: 60 * 60 * 24 * 30, // 30 days
+    sameSite: "lax",
+  });
+
+  const isUserLoggedIn = computed(() => {
+    return !!authCookie.value;
+  });
+
+  // we can add a /user endpoint to fetch the details again from the
+  // BE incase of refresh or re-instating the session like opening the tab again
+  if (authCookie.value && !user.value) {
+    user.value = {
+      email: "abhishek@test.com",
+      firstName: "Abhishek",
+      surName: "Kapoor",
+    };
+  }
+
+  const login = async (payload: AuthUser) => {
+    try {
+      const response = await $fetch<loginResponse>("/api/auth/login", {
+        method: "POST",
+        body: payload,
+      });
+
+      authCookie.value = response.token;
+      user.value = response.user;
+    } catch (error) {
+      //assuming base case that login credentails were incorrect
+      return "Incorrect credentials";
+    } finally {
+    }
+  };
+
+  const logUserOut = () => {
+    //since we are fetching cookie/token from BE, best we have an api to invalidate the session altogether
+    authCookie.value = null;
+    user.value = null;
+  };
+
+  return {
+    user,
+    authCookie,
+    isUserLoggedIn,
+    login,
+    logUserOut,
+  };
+};

@@ -1,16 +1,46 @@
 <script setup lang="ts">
-const route = useRoute()
-const id = route.params.id as string
+import { sanitizeUrl } from "~/utils/securityHelpers";
+import { formatDate } from "~/utils/commonFormatters";
 
-const { data, status } = await useFetchArticleById(id)
+const route = useRoute();
+const { setNewsArticleTitle } = useLoginModal();
+const id = route.params.id as string;
+const { data, status } = useFetchArticleById(id);
 
-const article = computed(() => data.value?.results[0]!)
+const article = computed(() => data.value?.results[0]!);
+
+const processedArticleTitle = computed(() => {
+  const title = article.value?.title ?? "Article";
+  return title.length > 60 ? title.slice(0, 57) + "..." : title;
+});
+const processedArticleDescription = computed(() => {
+  const desc = article.value?.description ?? "";
+  return desc.length > 160 ? desc.slice(0, 157) + "..." : desc;
+});
+
+const normalizedPublishDate = computed(() => formatDate(article.value.pubDate));
+const safeArticleLink = computed(() => sanitizeUrl(article.value?.link));
 
 useSeoMeta({
-  title: () => article.value?.title ?? 'Article',
-  description: () => article.value?.description ?? '',
+  title: () => processedArticleTitle.value,
+  description: () => processedArticleDescription.value,
   ogImage: () => article.value?.image_url ?? undefined,
-})
+  ogTitle: () => processedArticleTitle.value,
+  ogDescription: () => processedArticleDescription.value,
+});
+
+watch(
+  () => article.value?.title,
+  (title) => {
+    const normalizedTitle = title?.trim();
+    setNewsArticleTitle(normalizedTitle || null);
+  },
+  { immediate: true },
+);
+
+onUnmounted(() => {
+  setNewsArticleTitle(null);
+});
 </script>
 
 <template>
@@ -29,14 +59,16 @@ useSeoMeta({
 
     <div v-else-if="status === 'error'" class="article-detail__error">
       <p>Failed to load the article. Please try again later.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
 
     <article v-else-if="article" class="article-detail__content">
       <div class="article-detail__meta">
         <span class="article-detail__source">{{ article.source_name }}</span>
         <span class="article-detail__dot">·</span>
-        <time class="article-detail__date">{{ article.pubDate.slice(0, 10) }}</time>
+        <time class="article-detail__date">{{ normalizedPublishDate }}</time>
         <span v-if="article.language" class="article-detail__lang">
           {{ article.language.toUpperCase() }}
         </span>
@@ -67,8 +99,8 @@ useSeoMeta({
       </p>
 
       <a
-        v-if="article.link"
-        :href="article.link"
+        v-if="safeArticleLink"
+        :href="safeArticleLink"
         target="_blank"
         rel="noopener noreferrer"
         class="article-detail__read-more"
@@ -80,7 +112,9 @@ useSeoMeta({
 
     <div v-else class="article-detail__error">
       <p>Article not found.</p>
-      <NuxtLink to="/" class="article-detail__back-btn">Return to Home</NuxtLink>
+      <NuxtLink to="/" class="article-detail__back-btn"
+        >Return to Home</NuxtLink
+      >
     </div>
   </div>
 </template>
@@ -203,7 +237,9 @@ useSeoMeta({
   border-radius: 6px;
   font-size: 0.875rem;
   font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   align-self: flex-start;
 
   &:hover {
@@ -220,7 +256,12 @@ useSeoMeta({
 
 .skeleton {
   border-radius: 6px;
-  background: linear-gradient(90deg, #e5e7eb 25%, lighten(#e5e7eb, 3%) 50%, #e5e7eb 75%);
+  background: linear-gradient(
+    90deg,
+    #e5e7eb 25%,
+    lighten(#e5e7eb, 3%) 50%,
+    #e5e7eb 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 
