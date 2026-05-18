@@ -2,9 +2,7 @@ import type { NewsApiResponse, GetArticleQuery } from "~/types/news";
 
 export default defineEventHandler(async (event) => {
   try {
-    const {
-      public: { newsApiKey },
-    } = useRuntimeConfig();
+    const { newsApiKey } = useRuntimeConfig();
 
     const { id } = getQuery<GetArticleQuery>(event);
 
